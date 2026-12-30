@@ -42,15 +42,77 @@ var landCoverMask = worldcoverResampled.eq(10)
 var predictedImageMasked = predictedImage
   .updateMask(landCoverMask);
 
-// Visualization parameters for Aboveground Biomass Density (AGBD)
+// ----------------------------------------------------------------------------
+// Map visualization
+// ----------------------------------------------------------------------------
+
+// Colour range fitted to the predicted values (Mg/ha)
 var agbdVis = {
-  min: 0,
-  max: 300,
-  palette: ['#ffffcc', '#c2e699', '#78c679', '#31a354', '#006837']
+  min: 35,
+  max: 70,
+  palette: ['#ffffcc', '#d9f0a3', '#addd8e', '#78c679',
+            '#41ab5d', '#238443', '#005a32']
 };
 
-Map.centerObject(predictedImageMasked);
-Map.addLayer(predictedImageMasked, agbdVis, 'Predicted AGBD (Masked)');
+// Outline of the study area
+var outline = ee.Image().byte().paint({
+  featureCollection: aoi,
+  color: 1,
+  width: 2
+});
+
+Map.centerObject(aoi);
+Map.addLayer(predictedImageMasked.clip(aoi), agbdVis, 'Aboveground Biomass (Mg/ha)');
+Map.addLayer(outline, {palette: ['#000000']}, 'Study area');
+
+// Check the actual range, to adjust min and max above if needed
+print('AGBD 2nd and 98th percentiles', predictedImageMasked.reduceRegion({
+  reducer: ee.Reducer.percentile([2, 98]),
+  geometry: aoi,
+  scale: gridScale,
+  maxPixels: 1e10,
+  tileScale: 16
+}));
+
+// ----------------------------------------------------------------------------
+// Legend
+// ----------------------------------------------------------------------------
+
+var legend = ui.Panel({
+  style: {position: 'bottom-left', padding: '8px 12px', width: '260px'}
+});
+
+legend.add(ui.Label('Aboveground Biomass (Mg/ha)', {
+  fontWeight: 'bold',
+  fontSize: '14px'
+}));
+
+// Colour bar
+legend.add(ui.Thumbnail({
+  image: ee.Image.pixelLonLat().select('longitude'),
+  params: {
+    bbox: [0, 0, 1, 0.1],
+    dimensions: '220x16',
+    format: 'png',
+    min: 0,
+    max: 1,
+    palette: agbdVis.palette
+  },
+  style: {stretch: 'horizontal', margin: '4px 8px', maxHeight: '24px'}
+}));
+
+// Values under the colour bar
+legend.add(ui.Panel({
+  widgets: [
+    ui.Label('\u2264 ' + agbdVis.min, {margin: '0 8px'}),
+    ui.Label(String((agbdVis.min + agbdVis.max) / 2),
+             {margin: '0 8px', textAlign: 'center', stretch: 'horizontal'}),
+    ui.Label('\u2265 ' + agbdVis.max, {margin: '0 8px'})
+  ],
+  layout: ui.Panel.Layout.flow('horizontal')
+}));
+
+Map.add(legend);
 
 // Calculating the Total AGB in the Study Area
 var pixelAreaHa = ee.Image.pixelArea().divide(10000);
