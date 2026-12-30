@@ -1,4 +1,4 @@
-var aoi = ee.FeatureCollection("users/adewaleolayemi004/jj");
+var aoi = ee.FeatureCollection("users/adewaleolayemi004/Zugurma");
 // Defining path to Asset
 var exportPath = 'projects/earth-engine-project-434719/assets/AGB/';
 
