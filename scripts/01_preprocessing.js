@@ -15,9 +15,9 @@
  */
 
 // ----------------------------------------------------------------------------
-// 1. Selecting Time Period
+// 1. Defining study area and selecting time period
 // ----------------------------------------------------------------------------
-
+var aoi = ee.FeatureCollection("users/adewaleolayemi004/Zugurma");
 Map.centerObject(aoi, 11);
 
 var startDate = ee.Date.fromYMD(2023, 1, 1);
