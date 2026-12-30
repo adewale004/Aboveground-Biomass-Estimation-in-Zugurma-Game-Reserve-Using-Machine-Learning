@@ -1,4 +1,4 @@
-
+var aoi = ee.FeatureCollection("users/adewaleolayemi004/Zugurma");
 Map.centerObject(aoi);
 // Importing asset that were exported in the preprocssing section
 var exportPath = 'projects/earth-engine-project-434719/assets/AGB/';
