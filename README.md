@@ -12,7 +12,7 @@ Aboveground biomass is the dry weight of living plant material above the soil. A
 
 ### Biomass map
 
-![Aboveground biomass density map](images/biomass_map.png)
+![Aboveground biomass density map](images/biomass_map.png.png)
 
 ### Predicted vs. observed biomass
 
